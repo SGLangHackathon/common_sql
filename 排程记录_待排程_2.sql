@@ -1,0 +1,15 @@
+select *from 
+  (select 
+SH_FORMID	表单ID,
+SH_FORMRECORDID	表单数据ID,
+SH_STATE	状态,
+SH_MONEY	应付金额,
+SH_DETAILCOUNT	明细笔数,
+SH_PENDINGAMOUNT	待排程金额,
+SH_HANDLEDAMOUNT	已排除金额,
+SH_PAYACCOUNTNO	账户名称,
+SH_PAYBANK	付款银行,
+SH_CREATETIME	创建时间
+from  LEXMISCP_SCHEDULED
+where SH_STATE=0
+  ) a where 1=1  ${96ad461cd76c4b1b835d71979061c467};

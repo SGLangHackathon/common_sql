@@ -1,0 +1,19 @@
+SELECT
+  *
+FROM (
+  SELECT
+    PBC_BUYERNAME,
+    DATEDIFF(CURDATE(), PBC_INVOICEDATE) AS 逾期天数,
+    PBC_TOTALAMOUNT AS 开票金额,
+    PBC_TAXAMOUNT AS 税额,
+    CASE
+      WHEN PBC_ENTRYPURPOSECODE = '00' THEN '入账失败'
+      WHEN PBC_ENTRYPURPOSECODE = '02' THEN '已入账(企业所得税税前扣除)'
+      WHEN PBC_ENTRYPURPOSECODE = '03' THEN '已入账(企业所得税不扣除)'
+      WHEN PBC_ENTRYPURPOSECODE = '06' THEN '入账撤销'
+      ELSE '未入账'
+    END AS 入账状态
+  FROM LEXMISCIVPOOL_I_BILLCOMMON
+) a
+WHERE a.入账状态 = '未入账'
+  AND a.逾期天数 >= 90;

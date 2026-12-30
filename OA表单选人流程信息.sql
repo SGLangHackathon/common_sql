@@ -1,0 +1,1 @@
+SELECT formmain_0021.field0002  选人1,field0002_tb.name 选人1_name,formmain_0021.field0004  文本1,cs.id 流程id  FROM formmain_0021 LEFT JOIN ORG_MEMBER field0002_tb ON formmain_0021.field0002 = field0002_tb.id JOIN COL_SUMMARY cs ON formmain_0021.id = cs.form_recordid;

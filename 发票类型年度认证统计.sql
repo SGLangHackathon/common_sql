@@ -1,0 +1,27 @@
+SELECT
+  t.年度,
+  t.发票类型,
+  t.发票数量,
+  t.金额合计,
+  t.税额合计,
+  t.已认证数,
+  CAST(t.已认证数 * 1.0 / NULLIF(t.发票数量, 0) AS DECIMAL(10,4)) AS 认证率,
+  CAST(t.发票数量 * 1.0 / NULLIF(t.年度总数量, 0) AS DECIMAL(10,4)) AS 占比,
+  CAST(t.金额合计 / NULLIF(t.发票数量, 0) AS DECIMAL(18,2)) AS 平均单张金额
+FROM (
+  SELECT
+    YEAR(a.PI_INVOICEDATE) AS 年度,
+    b.BK_NAME AS 发票类型,
+    COUNT(*) AS 发票数量,
+    SUM(a.PI_AMOUNT) AS 金额合计,
+    SUM(a.PI_DEDUCTIONAMOUNT) AS 税额合计,
+    SUM(CASE WHEN c.DEIM_LEGALIZESTATE = 1 THEN 1 ELSE 0 END) AS 已认证数,
+    SUM(COUNT(*)) OVER (PARTITION BY YEAR(a.PI_INVOICEDATE)) AS 年度总数量
+  FROM LEXMISCIV_PUBLICINFO a
+  LEFT JOIN LEXMISCIV_BILLKIND b 
+    ON a.PI_BILLKIND = b.BK_CODE
+  LEFT JOIN LEXMISCIV_DEDUINVOICEMAIN c 
+    ON a.PI_MAP_KEY = c.DEIM_KEY
+  WHERE a.PI_INVOICEDATE IS NOT NULL
+  GROUP BY YEAR(a.PI_INVOICEDATE), b.BK_NAME
+) t;
